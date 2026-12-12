@@ -1,0 +1,4 @@
+-- 주문 1,000건: 5의 배수 id는 CANCEL, 나머지는 PAID
+INSERT INTO orders (status, amount)
+SELECT CASE WHEN MOD(x, 5) = 0 THEN 'CANCEL' ELSE 'PAID' END, x * 1000
+FROM SYSTEM_RANGE(1, 1000);

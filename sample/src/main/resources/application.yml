@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:sample;DB_CLOSE_DELAY=-1
+  sql:
+    init:
+      mode: always
+
+logging:
+  level:
+    io.github.springbatchexposedreader: DEBUG

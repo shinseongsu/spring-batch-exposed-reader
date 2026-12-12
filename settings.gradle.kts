@@ -9,4 +9,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "spring-batch-exposed-reader"
+rootProject.name = "spring-batch-exposed-reader-parent"
+
+include("spring-batch-exposed-reader", "sample")

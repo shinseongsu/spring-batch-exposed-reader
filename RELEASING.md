@@ -2,7 +2,8 @@
 
 ## 처음 한 번
 
-1. https://central.sonatype.com 에 GitHub 계정으로 로그인 → Namespaces에 `io.github.shinseongsu`가 Verified인지 확인.
+1. https://central.sonatype.com → Namespaces에 `io.github.springbatchexposedreader`를 등록하고 Verified로 만든다.
+   `io.github.<이름>`은 github.com/<이름> 소유 확인으로 인증하므로 GitHub에 `springbatchexposedreader` 조직이 있어야 한다.
 2. Account → Generate User Token → username/password를 받는다.
 3. GPG 키 만들기
    ```shell
@@ -25,7 +26,7 @@
    git push origin v0.1.0
    ```
 3. `CI` 워크플로가 빌드 → 서명 → Maven Central 배포(자동 release) → GitHub Release 생성까지 한다.
-4. 수십 분 뒤 https://repo1.maven.org/maven2/io/github/shinseongsu/spring-batch-exposed-reader/ 에서 확인.
+4. 수십 분 뒤 https://repo1.maven.org/maven2/io/github/springbatchexposedreader/spring-batch-exposed-reader/ 에서 확인.
 
 버전은 태그에서 가져오므로 `gradle.properties`의 `-SNAPSHOT` 버전은 로컬용이다.
 

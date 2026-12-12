@@ -14,7 +14,7 @@ and KakaoPay's if(kakao) 2022 talk "Batch Performance를 고려한 최선의 Rea
 ## Dependency
 
 ```kotlin
-implementation("io.github.shinseongsu:spring-batch-exposed-reader:<version>")
+implementation("io.github.springbatchexposedreader:spring-batch-exposed-reader:<version>")
 ```
 
 Exposed and Spring Batch are not pulled in. Your project's versions are used.
@@ -28,16 +28,16 @@ Exposed and Spring Batch are not pulled in. Your project's versions are used.
 | `ZeroOffsetPagingItemReader` | `WHERE key > :last ORDER BY key LIMIT n` per page | from the saved key |
 | `ZeroOffsetCursorItemReader` | `WHERE key > :last ORDER BY key`, streamed | from the saved key |
 
-All readers take the query as the trailing lambda. `dataSource` is optional (see [DataSource](#datasource)).
+All readers take the query as the trailing lambda. `dataSource` is optional (see [DataSource](#datasource)),
+and rows are mapped to the type in `<>` (see [Row mapping](#row-mapping)).
 
 ### ExposedPagingItemReader
 
 ```kotlin
 @Bean
-fun reader() = ExposedPagingItemReader(
+fun reader() = ExposedPagingItemReader<Order>(
     dataSource = dataSource,
     pageSize = chunkSize,
-    rowMapper = { it.toOrder() },
 ) {
     Orders.selectAll().where { Orders.createdDate eq txDate }.orderBy(Orders.id)
 }
@@ -51,12 +51,11 @@ OFFSET gets slower as pages go deeper. ZeroOffset readers page by key instead.
 
 ```kotlin
 @Bean
-fun reader() = ZeroOffsetPagingItemReader(
+fun reader() = ZeroOffsetPagingItemReader<Order>(
     dataSource = dataSource,
     pageSize = chunkSize,
     key = Orders.id,                // unique, not null, indexed
     order = SortOrder.ASC,          // optional, ASC by default
-    rowMapper = { it.toOrder() },
 ) {
     (Orders innerJoin Customers)
         .select(Orders.columns)
@@ -72,10 +71,9 @@ fun reader() = ZeroOffsetPagingItemReader(
 
 ```kotlin
 @Bean
-fun reader() = ExposedCursorItemReader(
+fun reader() = ExposedCursorItemReader<Order>(
     dataSource = dataSource,
     fetchSize = Int.MIN_VALUE,      // MySQL streaming. PostgreSQL: a positive value
-    rowMapper = { it.toOrder() },
 ) {
     Orders.selectAll().where { Orders.createdDate eq txDate }
 }
@@ -93,13 +91,32 @@ fun reader() = ExposedCursorItemReader(
 (the one `transaction { }` uses, e.g. the one `exposed-spring-boot-starter` connects), looked up when the step opens.
 
 ```kotlin
-ZeroOffsetCursorItemReader(key = Orders.id, rowMapper = { it.toOrder() }) {
+ZeroOffsetCursorItemReader<Order>(key = Orders.id) {
     Orders.selectAll().where { Orders.createdDate eq txDate }
 }
 ```
 
 With a `DataSource`, readers create one Exposed `Database` per `DataSource` and reuse it.
 They do not change the default `Database` your application already uses for `transaction { }`.
+
+### Row mapping
+
+`ExposedCursorItemReader<Order>(...)` fills `Order`'s constructor from the columns with the same names.
+
+```kotlin
+data class Order(val id: Long, val status: String, val createdDate: LocalDate)
+```
+
+- Names are compared ignoring case and `_` (`created_date` → `createdDate`).
+- An `EntityID` column is unwrapped unless the parameter is an `EntityID`.
+- A parameter with no matching column uses its default value, or `null` if nullable. Otherwise the step fails.
+- Needs `kotlin-reflect` (Spring Boot Kotlin projects already have it).
+
+When names do not match (joins with the same column name, computed values), pass `rowMapper`:
+
+```kotlin
+ExposedCursorItemReader(dataSource = dataSource, rowMapper = { it.toOrder() }) { ... }
+```
 
 ### Name
 
@@ -108,12 +125,26 @@ They do not change the default `Database` your application already uses for `tra
 ## Logging
 
 ```yaml
-logging.level.io.github.shinseongsu.batch.exposed: DEBUG
+logging.level.io.github.springbatchexposedreader: DEBUG
 ```
 
 prints the key range of ZeroOffset readers.
 
+## Sample
+
+[`sample`](sample) is a Spring Boot app with `exposed-spring-boot-starter` and one job
+that reads paid orders with `ZeroOffsetCursorItemReader<Order>` and writes settlements.
+
+```shell
+./gradlew :sample:bootRun
+```
+
 ## Build
+
+| Module | |
+|---|---|
+| `spring-batch-exposed-reader` | the library (published) |
+| `sample` | Spring Boot sample app (not published) |
 
 ```shell
 ./gradlew build           # format check + tests (MySQL/PostgreSQL tests need Docker)
