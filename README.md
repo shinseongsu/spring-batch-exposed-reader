@@ -1,5 +1,7 @@
 # spring-batch-exposed-reader
 
+[English](README.md) | [한국어](README-ko.md)
+
 Spring Batch `ItemReader`s for [JetBrains Exposed](https://github.com/JetBrains/Exposed), written in pure Kotlin.
 
 Inspired by [jojoldu/spring-batch-querydsl](https://github.com/jojoldu/spring-batch-querydsl)
@@ -14,7 +16,7 @@ and KakaoPay's if(kakao) 2022 talk "Batch Performance를 고려한 최선의 Rea
 ## Dependency
 
 ```kotlin
-implementation("io.github.springbatchexposedreader:spring-batch-exposed-reader:<version>")
+implementation("io.github.shinseongsu:spring-batch-exposed-reader:<version>")
 ```
 
 Exposed and Spring Batch are not pulled in. Your project's versions are used.
